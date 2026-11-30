@@ -46,12 +46,29 @@ public partial class Main : Control
 
 	private void UpdateDisplay()
 	{
+		UpdateTimerCircle();
+		UpdatePlayPauseIcon();
+		UpdateWheelLayout();
+		UpdateControlLabels();
+	}
+
+	private void UpdateTimerCircle()
+	{
 		float progress = _timerManager.DurationSeconds > 0 ? (float)(_timerManager.RemainingSeconds / _timerManager.DurationSeconds) : 0.0f;
 		int displayedSeconds = (int)Mathf.Ceil(_timerManager.RemainingSeconds);
 
+		_timerCircle.SetProgress(progress);
+		_timerCircle.SetTime(displayedSeconds);
+	}
+
+	private void UpdatePlayPauseIcon()
+	{
 		// Reflect the running state on the play/pause icon: pause while counting down, play otherwise.
 		_playPauseIcon.Texture = GD.Load<Texture2D>(_timerManager.IsRunning ? "res://assets/icons/pause.svg" : "res://assets/icons/play.svg");
+	}
 
+	private void UpdateWheelLayout()
+	{
 		// Show or hide the wheels layout based on whether the timer is stopped
 		_wheelsController.GetParent<VBoxContainer>().Visible = _timerManager.IsStopped;
 
@@ -71,6 +88,11 @@ public partial class Main : Control
 			_dpadDownLabel.Text = $"-{TimerManager.DurationAdjustmentSeconds} Sec";
 		}
 
+		_wheelsController.UpdateWheels((int)Mathf.Floor(_timerManager.DurationSeconds / 60), _timerManager.DurationSeconds % 60);
+	}
+
+	private void UpdateControlLabels()
+	{
 		if (_timerManager.IsRunning)
 		{
 			_aButtonLabel.Text = "Pause";
@@ -92,9 +114,5 @@ public partial class Main : Control
 		{
 			_lrButtonsContainer.Visible = false;
 		}
-
-		_timerCircle.SetProgress(progress);
-		_timerCircle.SetTime(displayedSeconds);
-		_wheelsController.UpdateWheels((int)Mathf.Floor(_timerManager.DurationSeconds / 60), _timerManager.DurationSeconds % 60);
 	}
 }
