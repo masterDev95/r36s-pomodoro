@@ -9,7 +9,7 @@ using static WheelsContainer;
 public class TimerManager : InputManager.IController
 {
 	// Initial duration before a value is chosen; the timer starts stopped with nothing left to count down.
-	private const int DefaultDurationSeconds = 0;
+	private const int DefaultDurationSeconds = 1500;
 
 	// Duration adjustments snap to this grid so values stay on clean, predictable boundaries (5 seconds).
 	// Shared with the display layer so label text always reflects the adjustment step.
@@ -19,7 +19,7 @@ public class TimerManager : InputManager.IController
 	private AudioStreamPlayer _endSound;
 
 	private int _durationSeconds = DefaultDurationSeconds;
-	private double _remainingSeconds;
+	private double _remainingSeconds = DefaultDurationSeconds;
 
 	private bool _isRunning = false;
 	private bool _isStopped = true;
