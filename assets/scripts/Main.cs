@@ -5,6 +5,8 @@ public partial class Main : Control
 {
 	private TimerCircle _timerCircle;
 	private TextureRect _playPauseIcon;
+	private Texture2D _playTexture;
+	private Texture2D _pauseTexture;
 	private WheelsContainer _wheelsController;
 	private VBoxContainer _lrButtonsContainer;
 	private Label _dpadUpLabel;
@@ -22,6 +24,8 @@ public partial class Main : Control
 		AudioStreamPlayer endSound = GetNode<AudioStreamPlayer>("EndSound");
 		_wheelsController = GetNode<WheelsContainer>("MainLayout/WheelLayout/WheelsContainer");
 		_playPauseIcon = GetNode<TextureRect>("MainLayout/TimerLayout/PlayPauseContainer/PlayPauseIcon");
+		_playTexture = GD.Load<Texture2D>("res://assets/icons/play.svg");
+		_pauseTexture = GD.Load<Texture2D>("res://assets/icons/pause.svg");
 		_lrButtonsContainer = GetNode<VBoxContainer>("MainLayout/TimerLayout/TimerControlButtons/LRButtonsContainer");
 		_dpadUpLabel = GetNode<Label>("MainLayout/WheelLayout/WheelsControlButtons/DpadContainer/Line1/DpadUpLabel");
 		_dpadLeftLabel = GetNode<Label>("MainLayout/WheelLayout/WheelsControlButtons/DpadContainer/Line2/DpadLeftLabel");
@@ -64,7 +68,7 @@ public partial class Main : Control
 	private void UpdatePlayPauseIcon()
 	{
 		// Reflect the running state on the play/pause icon: pause while counting down, play otherwise.
-		_playPauseIcon.Texture = GD.Load<Texture2D>(_timerManager.IsRunning ? "res://assets/icons/pause.svg" : "res://assets/icons/play.svg");
+		_playPauseIcon.Texture = _timerManager.IsRunning ? _pauseTexture : _playTexture;
 	}
 
 	private void UpdateWheelLayout()
