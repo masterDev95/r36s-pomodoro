@@ -139,19 +139,23 @@ alignment = 1
 script = ExtResource("3_dg77c")
 
 [node name="Spacer" type="Control" parent="MainLayout/WheelLayout/WheelsContainer" unique_id=952780631]
-visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="HourWheel" type="VBoxContainer" parent="MainLayout/WheelLayout/WheelsContainer" unique_id=1084165941]
-visible = false
 layout_mode = 2
+theme_override_constants/separation = 8
 alignment = 1
+
+[node name="ChevronUp" type="TextureRect" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=1931986313]
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("6_efxa6")
 
 [node name="HeaderLabel" type="Label" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=28338233]
 layout_mode = 2
 theme = ExtResource("3_kek77")
-text = "Heures"
+text = "Hours"
 
 [node name="TopLabel" type="Label" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=164597552]
 layout_mode = 2
@@ -159,17 +163,28 @@ theme = ExtResource("4_4c57u")
 text = "99"
 horizontal_alignment = 1
 
+[node name="Spacer" type="Control" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=790546856]
+layout_mode = 2
+
 [node name="CenterLabel" type="Label" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=953573474]
 layout_mode = 2
 theme = ExtResource("5_efxa6")
 text = "00"
 horizontal_alignment = 1
 
+[node name="Spacer2" type="Control" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=1744396847]
+layout_mode = 2
+
 [node name="BottomLabel" type="Label" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=763727977]
 layout_mode = 2
 theme = ExtResource("4_4c57u")
 text = "01"
 horizontal_alignment = 1
+
+[node name="ChevronDown" type="TextureRect" parent="MainLayout/WheelLayout/WheelsContainer/HourWheel" unique_id=182909213]
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("6_4c57u")
 
 [node name="Spacer2" type="Control" parent="MainLayout/WheelLayout/WheelsContainer" unique_id=278059493]
 layout_mode = 2

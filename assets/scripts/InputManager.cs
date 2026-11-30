@@ -1,5 +1,4 @@
 using Godot;
-using static WheelsContainer;
 
 /// <summary>
 /// Parses raw input events, applies per-action cooldowns and turns pressed actions into high-level
@@ -28,8 +27,11 @@ public partial class InputManager : Node
 		/// <summary>Restores the full duration from scratch. Returns true when the event should be consumed.</summary>
 		bool Reset();
 
-		/// <summary>Sets the active wheel (minute or second) used for wheel-aware adjustments.</summary>
-		void SelectWheel(Wheel wheel);
+		/// <summary>Selects the previous duration wheel.</summary>
+		void SelectPreviousWheel();
+
+		/// <summary>Selects the next duration wheel.</summary>
+		void SelectNextWheel();
 
 		/// <summary>Applies a wheel-aware duration change. Returns true when applied, false otherwise.</summary>
 		bool AdjustDuration(AdjustAction action);
@@ -73,13 +75,13 @@ public partial class InputManager : Node
 	{
 		if (@event.IsActionPressed("ui_left"))
 		{
-			_controller.SelectWheel(Wheel.Minute);
+			_controller.SelectPreviousWheel();
 			GetViewport().SetInputAsHandled();
 		}
 
 		if (@event.IsActionPressed("ui_right"))
 		{
-			_controller.SelectWheel(Wheel.Second);
+			_controller.SelectNextWheel();
 			GetViewport().SetInputAsHandled();
 		}
 	}

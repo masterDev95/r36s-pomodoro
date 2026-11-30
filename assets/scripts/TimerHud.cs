@@ -63,27 +63,37 @@ public class TimerHud
 	{
 		SetVisibility(_wheelsController.GetParent<VBoxContainer>(), timerManager.IsStopped);
 
-		if (_wheelsController.ActiveWheel == Wheel.Minute)
+		switch (_wheelsController.ActiveWheel)
 		{
-			SetText(_dpadLeftLabel, "");
-			SetText(_dpadRightLabel, "Sec");
-			SetText(_dpadUpLabel, $"+{TimerManager.DurationAdjustmentSeconds} Min");
-			SetText(_dpadDownLabel, $"-{TimerManager.DurationAdjustmentSeconds} Min");
-		}
-		else
-		{
-			SetText(_dpadLeftLabel, "Min");
-			SetText(_dpadRightLabel, "");
-			SetText(_dpadUpLabel, $"+{TimerManager.DurationAdjustmentSeconds} Sec");
-			SetText(_dpadDownLabel, $"-{TimerManager.DurationAdjustmentSeconds} Sec");
+			case Wheel.Hour:
+				SetText(_dpadLeftLabel, "");
+				SetText(_dpadRightLabel, "Min");
+				SetAdjustmentLabels("1 Hr");
+				break;
+			case Wheel.Minute:
+				SetText(_dpadLeftLabel, "Hours");
+				SetText(_dpadRightLabel, "Sec");
+				SetAdjustmentLabels("1 Min");
+				break;
+			default:
+				SetText(_dpadLeftLabel, "Min");
+				SetText(_dpadRightLabel, "");
+				SetAdjustmentLabels($"{TimerManager.DurationAdjustmentSeconds} Sec");
+				break;
 		}
 
 		int durationSeconds = timerManager.DurationSeconds;
 		if (_lastDisplayedDurationSeconds != durationSeconds)
 		{
-			_wheelsController.UpdateWheels(durationSeconds / 60, durationSeconds % 60);
+			_wheelsController.UpdateWheels(durationSeconds / 3600, durationSeconds / 60 % 60, durationSeconds % 60);
 			_lastDisplayedDurationSeconds = durationSeconds;
 		}
+	}
+
+	private void SetAdjustmentLabels(string adjustment)
+	{
+		SetText(_dpadUpLabel, $"+{adjustment}");
+		SetText(_dpadDownLabel, $"-{adjustment}");
 	}
 
 	private void UpdateControlLabels(TimerManager timerManager)

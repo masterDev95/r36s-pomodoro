@@ -82,10 +82,13 @@ public partial class TimerCircle : Control
 		if (_displayedSeconds == totalSeconds)
 			return;
 
-		int minutes = totalSeconds / 60;
+		int hours = totalSeconds / 3600;
+		int minutes = totalSeconds / 60 % 60;
 		int seconds = totalSeconds % 60;
 
-		_timeLabel.Text = $"{minutes:00}   :   {seconds:00}";
+		_timeLabel.Text = hours > 0
+			? $"{hours:00}:{minutes:00}:{seconds:00}"
+			: $"{totalSeconds / 60:00}   :   {seconds:00}";
 		_displayedSeconds = totalSeconds;
 	}
 }

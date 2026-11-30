@@ -14,6 +14,7 @@ public class TimerManager : InputManager.IController
 	// Duration adjustments snap to this grid so values stay on clean, predictable boundaries (5 seconds).
 	// Shared with the display layer so label text always reflects the adjustment step.
 	public const int DurationAdjustmentSeconds = 5;
+	private const int MaxDurationSeconds = 99 * 60 * 60 + 59 * 60 + 55;
 
 	private WheelsContainer _wheelsController;
 	private AudioStreamPlayer _endSound;
@@ -73,11 +74,28 @@ public class TimerManager : InputManager.IController
 		return true;
 	}
 
-	/// <summary>Selects the minute or second wheel used by duration adjustments.</summary>
-	/// <param name="wheel">Wheel to activate.</param>
-	public void SelectWheel(Wheel wheel)
+	/// <summary>Selects the previous duration wheel, stopping at the first wheel.</summary>
+	public void SelectPreviousWheel()
 	{
-		_wheelsController.SetActiveWheel(wheel);
+		Wheel previousWheel = _wheelsController.ActiveWheel switch
+		{
+			Wheel.Second => Wheel.Minute,
+			Wheel.Minute => Wheel.Hour,
+			_ => Wheel.Hour
+		};
+		_wheelsController.SetActiveWheel(previousWheel);
+	}
+
+	/// <summary>Selects the next duration wheel, stopping at the last wheel.</summary>
+	public void SelectNextWheel()
+	{
+		Wheel nextWheel = _wheelsController.ActiveWheel switch
+		{
+			Wheel.Hour => Wheel.Minute,
+			Wheel.Minute => Wheel.Second,
+			_ => Wheel.Second
+		};
+		_wheelsController.SetActiveWheel(nextWheel);
 	}
 
 	/// <summary>Applies a duration adjustment while the timer is stopped.</summary>
@@ -91,7 +109,7 @@ public class TimerManager : InputManager.IController
 
 		int delta = ComputeDelta(action);
 
-		_durationSeconds = (int)Mathf.Max(_remainingSeconds + delta, 0);
+		_durationSeconds = Mathf.Clamp((int)(_remainingSeconds + delta), 0, MaxDurationSeconds);
 
 		// Round the duration to the nearest multiple of DurationAdjustmentSeconds so it stays on a clean grid.
 		_durationSeconds = (int)(Mathf.Round(_durationSeconds / (float)DurationAdjustmentSeconds) * DurationAdjustmentSeconds);
@@ -107,16 +125,33 @@ public class TimerManager : InputManager.IController
 		if (action == InputManager.AdjustAction.Increase) return DurationAdjustmentSeconds;
 		if (action == InputManager.AdjustAction.Decrease) return -DurationAdjustmentSeconds;
 
-		return _wheelsController.ActiveWheel == Wheel.Minute ? ComputeMinuteDelta(action) : ComputeSecondDelta(action);
+		return _wheelsController.ActiveWheel switch
+		{
+			Wheel.Hour => ComputeHourDelta(action),
+			Wheel.Minute => ComputeMinuteDelta(action),
+			_ => ComputeSecondDelta(action)
+		};
+	}
+
+	private int ComputeHourDelta(InputManager.AdjustAction action)
+	{
+		int hours = _durationSeconds / 3600;
+		return action switch
+		{
+			InputManager.AdjustAction.Up => hours < 99 ? 3600 : -99 * 3600,
+			InputManager.AdjustAction.Down => hours > 0 ? -3600 : 99 * 3600,
+			_ => 0
+		};
 	}
 
 	private int ComputeMinuteDelta(InputManager.AdjustAction action)
 	{
-		// Minute wheel steps by whole minutes, clamped at the 59-minute boundary.
+		// Minute wheel wraps within the selected hour.
+		int minutes = _durationSeconds / 60 % 60;
 		return action switch
 		{
-			InputManager.AdjustAction.Up => _durationSeconds < 59 * 60 ? 60 : -59 * 60,
-			InputManager.AdjustAction.Down => _durationSeconds >= 60 ? -60 : 59 * 60,
+			InputManager.AdjustAction.Up => minutes < 59 ? 60 : -59 * 60,
+			InputManager.AdjustAction.Down => minutes > 0 ? -60 : 59 * 60,
 			_ => 0
 		};
 	}

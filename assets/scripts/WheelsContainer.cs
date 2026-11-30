@@ -4,12 +4,20 @@ public partial class WheelsContainer : HBoxContainer
 {
 	public enum Wheel
 	{
+		Hour,
 		Minute,
 		Second
 	}
 
 	private const Wheel DefaultWheel = Wheel.Minute;
     private Wheel _activeWheel;
+
+	// Hour wheel
+	private Label _hoursTopLabel;
+	private Label _hoursCenterLabel;
+	private Label _hoursBottomLabel;
+	private TextureRect _hoursChevronUp;
+	private TextureRect _hoursChevronDown;
 
 	// Minute wheel
 	private Label _minutesTopLabel;
@@ -33,6 +41,13 @@ public partial class WheelsContainer : HBoxContainer
 
 	public override void _Ready()
 	{
+		// Hour wheel
+		_hoursTopLabel = GetNode<Label>("HourWheel/TopLabel");
+		_hoursCenterLabel = GetNode<Label>("HourWheel/CenterLabel");
+		_hoursBottomLabel = GetNode<Label>("HourWheel/BottomLabel");
+		_hoursChevronUp = GetNode<TextureRect>("HourWheel/ChevronUp");
+		_hoursChevronDown = GetNode<TextureRect>("HourWheel/ChevronDown");
+
 		// Minute wheel
 		_minutesTopLabel = GetNode<Label>("MinuteWheel/TopLabel");
 		_minutesCenterLabel = GetNode<Label>("MinuteWheel/CenterLabel");
@@ -56,14 +71,21 @@ public partial class WheelsContainer : HBoxContainer
 		ActiveWheel = wheel;
 
 		// Update the visibility of chevrons based on the active wheel
+		SetVisibility(_hoursChevronUp, ActiveWheel == Wheel.Hour);
+		SetVisibility(_hoursChevronDown, ActiveWheel == Wheel.Hour);
 		SetVisibility(_minutesChevronUp, ActiveWheel == Wheel.Minute);
 		SetVisibility(_minutesChevronDown, ActiveWheel == Wheel.Minute);
 		SetVisibility(_secondsChevronUp, ActiveWheel == Wheel.Second);
 		SetVisibility(_secondsChevronDown, ActiveWheel == Wheel.Second);
 	}
 
-	public void UpdateWheels(int minutes, int seconds)
+	public void UpdateWheels(int hours, int minutes, int seconds)
 	{
+		// Update hour wheel
+		SetText(_hoursCenterLabel, hours.ToString("D2"));
+		SetText(_hoursTopLabel, ((hours + 1) % 100).ToString("D2"));
+		SetText(_hoursBottomLabel, ((hours - 1 + 100) % 100).ToString("D2"));
+
 		// Update minute wheel
 		SetText(_minutesCenterLabel, minutes.ToString("D2"));
 		SetText(_minutesTopLabel, ((minutes + 1) % 60).ToString("D2"));

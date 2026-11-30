@@ -2,11 +2,11 @@
 
 A lightweight Pomodoro-style timer built with Godot 4 and C# for the R36S handheld console.
 
-The app focuses on a single-screen countdown interface with a circular progress ring, adjustable minute/second duration, and simple controls designed for quick, distraction-free timing sessions.
+The app focuses on a single-screen countdown interface with a circular progress ring, adjustable hour/minute/second duration, and simple controls designed for quick, distraction-free timing sessions.
 
 ## Features
 
-- Adjustable timer length using minute and second wheels
+- Adjustable timer length using hour, minute, and second wheels
 - Circular countdown visualization
 - Start/pause toggle and reset actions
 - Quick duration changes while the timer is stopped
@@ -19,7 +19,7 @@ The project is designed around the R36S gamepad layout, but the same behavior ca
 
 - A button: start or pause the timer
 - B button: reset the current timer to its selected duration
-- Left / Right: switch between the minute and second wheel
+- Left / Right: switch between the hour, minute, and second wheels
 - Up / Down: increase or decrease the selected wheel value
 - L1 / R1 or turbo actions: fine-tune the duration in quick steps
 
@@ -84,7 +84,7 @@ Generated files under `build/` are excluded from the project resources so previo
 - `assets/scripts/Main.cs` — scene coordination and UI rendering
 - `assets/scripts/TimerManager.cs` — timer state machine and countdown behavior
 - `assets/scripts/InputManager.cs` — gamepad and keyboard input handling
-- `assets/scripts/WheelsContainer.cs` — custom minute/second wheel controls
+- `assets/scripts/WheelsContainer.cs` — custom hour/minute/second wheel controls
 - `assets/scripts/TimerCircle.cs` — circular progress rendering
 - `export_presets.cfg` — Godot export configuration for R36S builds
 
