@@ -74,22 +74,22 @@ public partial class Main : Control
 	private void UpdateWheelLayout()
 	{
 		// Show or hide the wheels layout based on whether the timer is stopped
-		_wheelsController.GetParent<VBoxContainer>().Visible = _timerManager.IsStopped;
+		SetVisibility(_wheelsController.GetParent<VBoxContainer>(), _timerManager.IsStopped);
 
 		// Update the D-pad labels based on the active wheel
 		if (_wheelsController.ActiveWheel == Wheel.Minute)
 		{
-			_dpadLeftLabel.Text = "";
-			_dpadRightLabel.Text = "Sec";
-			_dpadUpLabel.Text = $"+{TimerManager.DurationAdjustmentSeconds} Min";
-			_dpadDownLabel.Text = $"-{TimerManager.DurationAdjustmentSeconds} Min";
+			SetText(_dpadLeftLabel, "");
+			SetText(_dpadRightLabel, "Sec");
+			SetText(_dpadUpLabel, $"+{TimerManager.DurationAdjustmentSeconds} Min");
+			SetText(_dpadDownLabel, $"-{TimerManager.DurationAdjustmentSeconds} Min");
 		}
 		else
 		{
-			_dpadLeftLabel.Text = "Min";
-			_dpadRightLabel.Text = "";
-			_dpadUpLabel.Text = $"+{TimerManager.DurationAdjustmentSeconds} Sec";
-			_dpadDownLabel.Text = $"-{TimerManager.DurationAdjustmentSeconds} Sec";
+			SetText(_dpadLeftLabel, "Min");
+			SetText(_dpadRightLabel, "");
+			SetText(_dpadUpLabel, $"+{TimerManager.DurationAdjustmentSeconds} Sec");
+			SetText(_dpadDownLabel, $"-{TimerManager.DurationAdjustmentSeconds} Sec");
 		}
 
 		_wheelsController.UpdateWheels((int)Mathf.Floor(_timerManager.DurationSeconds / 60), _timerManager.DurationSeconds % 60);
@@ -99,24 +99,36 @@ public partial class Main : Control
 	{
 		if (_timerManager.IsRunning)
 		{
-			_aButtonLabel.Text = "Pause";
-			_bButtonLabel.Text = "";
+			SetText(_aButtonLabel, "Pause");
+			SetText(_bButtonLabel, "");
 		}
 		else
 		{
-			_aButtonLabel.Text = "Start";
-			_bButtonLabel.Text = "Reset";
+			SetText(_aButtonLabel, "Start");
+			SetText(_bButtonLabel, "Reset");
 		}
 
 		if (_timerManager.IsStopped)
 		{
-			_lrButtonsContainer.Visible = true;
-			_aButtonLabel.Text = "Start";
-			_bButtonLabel.Text = "";
+			SetVisibility(_lrButtonsContainer, true);
+			SetText(_aButtonLabel, "Start");
+			SetText(_bButtonLabel, "");
 		}
 		else
 		{
-			_lrButtonsContainer.Visible = false;
+			SetVisibility(_lrButtonsContainer, false);
 		}
+	}
+
+	private static void SetText(Label label, string text)
+	{
+		if (label.Text != text)
+			label.Text = text;
+	}
+
+	private static void SetVisibility(CanvasItem item, bool visible)
+	{
+		if (item.Visible != visible)
+			item.Visible = visible;
 	}
 }
