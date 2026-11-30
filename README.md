@@ -21,7 +21,7 @@ The project is designed around the R36S gamepad layout, but the same behavior ca
 - B button: reset the current timer to its selected duration
 - Left / Right: switch between the hour, minute, and second wheels
 - Up / Down: increase or decrease the selected wheel value
-- L1 / R1 or turbo actions: fine-tune the duration in quick steps
+- L1 / R1: fine-tune the duration in quick steps
 
 ## Requirements
 

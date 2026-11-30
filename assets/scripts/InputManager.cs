@@ -38,11 +38,9 @@ public partial class InputManager : Node
 	}
 
 	private const double TimerActionButtonCooldownMs = 150.0;
-	private const double TurboTimerButtonCooldownMs = 50.0;
 
 	private IController _controller;
 	private double _timerActionButtonCooldownMs = 0;
-	private double _turboTimerButtonCooldownMs = 0;
 
 	/// <summary>Wires the timer controller that reacts to the intents produced here. Internal: only Main uses it.</summary>
 	internal void SetController(IController controller) => _controller = controller;
@@ -50,6 +48,7 @@ public partial class InputManager : Node
 	public override void _Process(double delta)
 	{
 		UpdateCooldowns(delta);
+		HandleHeldWheelAdjustments();
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -88,29 +87,6 @@ public partial class InputManager : Node
 
 	private void HandleAdjustments(InputEvent @event)
 	{
-		// Turbo adjustments use their own faster 50 ms cooldown.
-		if (@event.IsActionPressed("turbo_increase"))
-		{
-			if (_turboTimerButtonCooldownMs <= 0.0 && _controller.AdjustDuration(AdjustAction.Increase))
-			{
-				GetViewport().SetInputAsHandled();
-				_turboTimerButtonCooldownMs = TurboTimerButtonCooldownMs;
-			}
-
-			return;
-		}
-
-		if (@event.IsActionPressed("turbo_decrease"))
-		{
-			if (_turboTimerButtonCooldownMs <= 0.0 && _controller.AdjustDuration(AdjustAction.Decrease))
-			{
-				GetViewport().SetInputAsHandled();
-				_turboTimerButtonCooldownMs = TurboTimerButtonCooldownMs;
-			}
-
-			return;
-		}
-
 		// Standard adjustments share the slower 150 ms cooldown and are only applied when stopped.
 		if (@event.IsActionPressed("timer_increase"))
 		{
@@ -136,28 +112,41 @@ public partial class InputManager : Node
 
 		if (@event.IsActionPressed("ui_up"))
 		{
-			if (_timerActionButtonCooldownMs <= 0.0 && _controller.AdjustDuration(AdjustAction.Up))
-			{
+			if (HandleWheelAdjustment(AdjustAction.Up))
 				GetViewport().SetInputAsHandled();
-				_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
-			}
 
 			return;
 		}
 
 		if (@event.IsActionPressed("ui_down"))
 		{
-			if (_timerActionButtonCooldownMs <= 0.0 && _controller.AdjustDuration(AdjustAction.Down))
-			{
+			if (HandleWheelAdjustment(AdjustAction.Down))
 				GetViewport().SetInputAsHandled();
-				_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
-			}
 		}
+	}
+
+	private void HandleHeldWheelAdjustments()
+	{
+		if (_timerActionButtonCooldownMs > 0.0)
+			return;
+
+		if (Input.IsActionPressed("ui_up"))
+			HandleWheelAdjustment(AdjustAction.Up);
+		else if (Input.IsActionPressed("ui_down"))
+			HandleWheelAdjustment(AdjustAction.Down);
+	}
+
+	private bool HandleWheelAdjustment(AdjustAction action)
+	{
+		if (_timerActionButtonCooldownMs > 0.0 || !_controller.AdjustDuration(action))
+			return false;
+
+		_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
+		return true;
 	}
 
 	private void UpdateCooldowns(double delta)
 	{
 		_timerActionButtonCooldownMs = Mathf.Max(0.0, _timerActionButtonCooldownMs - delta * 1000.0);
-		_turboTimerButtonCooldownMs = Mathf.Max(0.0, _turboTimerButtonCooldownMs - delta * 1000.0);
 	}
 }
