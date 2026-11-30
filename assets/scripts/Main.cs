@@ -1,17 +1,13 @@
 using Godot;
 using static WheelsContainer;
 
-public partial class Main : Control
+public partial class Main : Control, InputManager.IController
 {
 	private const int DefaultDurationSeconds = 0;
 	private const int DurationAdjustmentSeconds = 5;
-	private const double TimerActionButtonCooldownMs = 150.0;
-	private const double TurboTimerButtonCooldownMs = 50.0;
 
 	private int _durationSeconds = DefaultDurationSeconds;
 	private double _remainingSeconds;
-	private double _timerActionButtonCooldownMs = 0;
-	private double _turboTimerButtonCooldownMs = 0;
 
 	private bool _isRunning = false;
 	private bool _isStopped = true;
@@ -29,6 +25,7 @@ public partial class Main : Control
 	private Label _bButtonLabel;
 	private Label _xButtonLabel;
 	private Label _yButtonLabel;
+	private InputManager _inputManager;
 
 	public override void _Ready()
 	{
@@ -46,6 +43,10 @@ public partial class Main : Control
 		_yButtonLabel = GetNode<Label>("MainLayout/TimerLayout/TimerControlButtons/CrossButtonsContainer/Line2/YButtonLabel");
 		_bButtonLabel = GetNode<Label>("MainLayout/TimerLayout/TimerControlButtons/CrossButtonsContainer/Line3/BButtonLabel");
 
+		_inputManager = new InputManager();
+		_inputManager.SetController(this);
+		AddChild(_inputManager);
+
 		_remainingSeconds = _durationSeconds;
 
 		ResetTimer();
@@ -53,129 +54,96 @@ public partial class Main : Control
 
 	public override void _Process(double delta)
 	{
-		UpdateCooldowns(delta);
-		HandleDurationInputs();
 		UpdateTimer(delta);
 	}
 
-	public override void _UnhandledInput(InputEvent @event)
+	// IController (InputManager.IController): react to the high-level intents produced by InputManager.
+	// Main stays the single owner of timer state and display.
+
+	public bool Toggle()
 	{
-		if (@event.IsEcho())
-			return;
+		if (_durationSeconds <= 0)
+			return false;
 
-		if (@event.IsActionPressed("timer_toggle") && _durationSeconds > 0)
-		{
-			_isStopped = false;
-			SetRunningState(!_isRunning);
-			GetViewport().SetInputAsHandled();
-		}
-		
-		if (!_isRunning && @event.IsActionPressed("timer_reset"))
-		{
-			ResetTimer();
-			GetViewport().SetInputAsHandled();
-		}
-
-		if (@event.IsActionPressed("ui_left"))
-		{
-			_wheelsController.SetActiveWheel(Wheel.Minute);
-			GetViewport().SetInputAsHandled();
-		}
-
-		if (@event.IsActionPressed("ui_right"))
-		{
-			_wheelsController.SetActiveWheel(Wheel.Second);
-			GetViewport().SetInputAsHandled();
-		}
+		_isStopped = false;
+		SetRunningState(!_isRunning);
+		return true;
 	}
 
-	private void UpdateCooldowns(double delta)
+	public bool Reset()
 	{
-		_timerActionButtonCooldownMs = Mathf.Max(0.0, _timerActionButtonCooldownMs - delta * 1000.0);
-		_turboTimerButtonCooldownMs = Mathf.Max(0.0, _turboTimerButtonCooldownMs - delta * 1000.0);
+		if (_isRunning)
+			return false;
+
+		ResetTimer();
+		return true;
 	}
 
-	private void HandleDurationInputs()
+	public void SelectWheel(Wheel wheel)
 	{
-		// Only allow duration adjustments when the timer is stopped
+		_wheelsController.SetActiveWheel(wheel);
+	}
+
+	public bool AdjustDuration(InputManager.AdjustAction action)
+	{
+		// Duration adjustments are permitted only while the timer is stopped.
 		if (!_isStopped)
-			return;
+			return false;
 
-		if (_timerActionButtonCooldownMs <= 0.0)
+		int delta = ComputeDelta(action);
+
+		_durationSeconds = (int)Mathf.Max(_remainingSeconds + delta, 0);
+
+		// Round the duration to the nearest multiple of DurationAdjustmentSeconds
+		_durationSeconds = (int)(Mathf.Round(_durationSeconds / (float)DurationAdjustmentSeconds) * DurationAdjustmentSeconds);
+
+		ResetTimer();
+		return true;
+	}
+
+	private int ComputeDelta(InputManager.AdjustAction action)
+	{
+		// Increase/Decrease always move by one 5-second step, regardless of the active wheel.
+		if (action == InputManager.AdjustAction.Increase) return DurationAdjustmentSeconds;
+		if (action == InputManager.AdjustAction.Decrease) return -DurationAdjustmentSeconds;
+
+		return _wheelsController.ActiveWheel == Wheel.Minute ? ComputeMinuteDelta(action) : ComputeSecondDelta(action);
+	}
+
+	private int ComputeMinuteDelta(InputManager.AdjustAction action)
+	{
+		// Minute wheel steps by whole minutes, clamped at the 59-minute boundary.
+		return action switch
 		{
-			if (Input.IsActionPressed("timer_increase"))
-			{
-				AdjustDuration(DurationAdjustmentSeconds);
-				_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
-			}
+			InputManager.AdjustAction.Up => _durationSeconds < 59 * 60 ? 60 : -59 * 60,
+			InputManager.AdjustAction.Down => _durationSeconds >= 60 ? -60 : 59 * 60,
+			_ => 0
+		};
+	}
 
-			if (Input.IsActionPressed("timer_decrease"))
-			{
-				AdjustDuration(-DurationAdjustmentSeconds);
-				_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
-			}
-
-			if (Input.IsActionPressed("ui_up"))
-			{
-				if (_wheelsController.ActiveWheel == Wheel.Minute)
-				{
-					if (_durationSeconds < 59 * 60)
-						AdjustDuration(60);
-					else
-						AdjustDuration(-59 * 60);
-				}
-				else
-				{
-					if (_durationSeconds % 60 < 60 - DurationAdjustmentSeconds)
-						AdjustDuration(DurationAdjustmentSeconds);
-					else
-						AdjustDuration(-(60 - DurationAdjustmentSeconds));
-				}
-
-				_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
-			}
-
-			if (Input.IsActionPressed("ui_down"))
-			{
-				if (_wheelsController.ActiveWheel == Wheel.Minute)
-				{
-					if (_durationSeconds >= 60)
-						AdjustDuration(-60);
-					else		
-						AdjustDuration(59 * 60);
-				}
-				else
-				{
-					if (_durationSeconds % 60 / DurationAdjustmentSeconds >= 1)
-						AdjustDuration(-DurationAdjustmentSeconds);
-					else
-						AdjustDuration(60 - DurationAdjustmentSeconds);
-				}
-
-				_timerActionButtonCooldownMs = TimerActionButtonCooldownMs;
-			}
-		}
-
-		if (_turboTimerButtonCooldownMs <= 0.0)
+	private int ComputeSecondDelta(InputManager.AdjustAction action)
+	{
+		// Second wheel steps by five seconds, clamped at the minute boundary.
+		int seconds = _durationSeconds % 60;
+		return action switch
 		{
-			if (Input.IsActionPressed("turbo_increase"))
-			{
-				AdjustDuration(DurationAdjustmentSeconds);
-				_turboTimerButtonCooldownMs = TurboTimerButtonCooldownMs;
-			}
+			InputManager.AdjustAction.Up => seconds < 60 - DurationAdjustmentSeconds ? DurationAdjustmentSeconds : -(60 - DurationAdjustmentSeconds),
+			InputManager.AdjustAction.Down => seconds / DurationAdjustmentSeconds >= 1 ? -DurationAdjustmentSeconds : 60 - DurationAdjustmentSeconds,
+			_ => 0
+		};
+	}
 
-			if (Input.IsActionPressed("turbo_decrease"))
-			{
-				AdjustDuration(-DurationAdjustmentSeconds);
-				_turboTimerButtonCooldownMs = TurboTimerButtonCooldownMs;
-			}
-		}
+	private void ResetTimer()
+	{
+		_isStopped = true;
+		_remainingSeconds = _durationSeconds;
+		UpdateDisplay();
 	}
 
 	private void SetRunningState(bool isRunning)
 	{
 		_isRunning = isRunning;
-		
+
 		if (!_isRunning)
 			_playPauseIcon.Texture = GD.Load<Texture2D>("res://assets/icons/play.svg");
 		else
@@ -198,23 +166,6 @@ public partial class Main : Control
 			}
 		}
 
-		UpdateDisplay();
-	}
-
-	private void AdjustDuration(int changeSeconds)
-	{
-		_durationSeconds = (int)Mathf.Max(_remainingSeconds + changeSeconds, 0);
-
-		// Round the duration to the nearest multiple of DurationAdjustmentSeconds
-		_durationSeconds = (int)(Mathf.Round(_durationSeconds / (float)DurationAdjustmentSeconds) * DurationAdjustmentSeconds);
-
-		ResetTimer();
-	}
-
-	private void ResetTimer()
-	{
-		_isStopped = true;
-		_remainingSeconds = _durationSeconds;
 		UpdateDisplay();
 	}
 
