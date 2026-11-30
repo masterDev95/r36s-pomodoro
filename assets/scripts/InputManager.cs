@@ -9,7 +9,7 @@ using static WheelsContainer;
 public partial class InputManager : Node
 {
 	// Direction of a duration adjustment understood by the controller. Increase/Decrease always move by
-	// one 5-second step regardless of the active wheel, while Up/Down are wheel-aware (see Main).
+	// one 5-second step regardless of the active wheel, while Up/Down are wheel-aware.
 	public enum AdjustAction
 	{
 		Increase,
@@ -18,9 +18,9 @@ public partial class InputManager : Node
 		Down
 	}
 
-	// Contract between this manager and the timer controller. Main implements it to react to intents; a
-	// false return signals that an event was not consumed (for example while running), so callers skip it.
-	internal interface IController
+	// Contract between this manager and the timer controller. A false return signals that an event was
+	// not consumed (for example while running), so callers skip it.
+	public interface IController
 	{
 		/// <summary>Starts or pauses the timer. Returns true when the event should be consumed.</summary>
 		bool Toggle();

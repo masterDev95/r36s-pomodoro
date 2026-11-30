@@ -81,7 +81,9 @@ Generated files under `build/` are excluded from the project resources so previo
 ## Project structure
 
 - `main.tscn` — main UI scene
-- `assets/scripts/Main.cs` — timer logic and input handling
+- `assets/scripts/Main.cs` — scene coordination and UI rendering
+- `assets/scripts/TimerManager.cs` — timer state machine and countdown behavior
+- `assets/scripts/InputManager.cs` — gamepad and keyboard input handling
 - `assets/scripts/WheelsContainer.cs` — custom minute/second wheel controls
 - `assets/scripts/TimerCircle.cs` — circular progress rendering
 - `export_presets.cfg` — Godot export configuration for R36S builds
