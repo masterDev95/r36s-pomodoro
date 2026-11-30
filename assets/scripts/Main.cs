@@ -17,6 +17,7 @@ public partial class Main : Control
 	private Label _bButtonLabel;
 	private InputManager _inputManager;
 	private TimerManager _timerManager;
+	private int _lastDisplayedDurationSeconds = -1;
 
 	public override void _Ready()
 	{
@@ -68,7 +69,9 @@ public partial class Main : Control
 	private void UpdatePlayPauseIcon()
 	{
 		// Reflect the running state on the play/pause icon: pause while counting down, play otherwise.
-		_playPauseIcon.Texture = _timerManager.IsRunning ? _pauseTexture : _playTexture;
+		Texture2D texture = _timerManager.IsRunning ? _pauseTexture : _playTexture;
+		if (_playPauseIcon.Texture != texture)
+			_playPauseIcon.Texture = texture;
 	}
 
 	private void UpdateWheelLayout()
@@ -92,7 +95,12 @@ public partial class Main : Control
 			SetText(_dpadDownLabel, $"-{TimerManager.DurationAdjustmentSeconds} Sec");
 		}
 
-		_wheelsController.UpdateWheels((int)Mathf.Floor(_timerManager.DurationSeconds / 60), _timerManager.DurationSeconds % 60);
+		int durationSeconds = _timerManager.DurationSeconds;
+		if (_lastDisplayedDurationSeconds != durationSeconds)
+		{
+			_wheelsController.UpdateWheels(durationSeconds / 60, durationSeconds % 60);
+			_lastDisplayedDurationSeconds = durationSeconds;
+		}
 	}
 
 	private void UpdateControlLabels()

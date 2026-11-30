@@ -56,22 +56,34 @@ public partial class WheelsContainer : HBoxContainer
 		ActiveWheel = wheel;
 
 		// Update the visibility of chevrons based on the active wheel
-		_minutesChevronUp.Visible = ActiveWheel == Wheel.Minute;
-		_minutesChevronDown.Visible = ActiveWheel == Wheel.Minute;
-		_secondsChevronUp.Visible = ActiveWheel == Wheel.Second;
-		_secondsChevronDown.Visible = ActiveWheel == Wheel.Second;
+		SetVisibility(_minutesChevronUp, ActiveWheel == Wheel.Minute);
+		SetVisibility(_minutesChevronDown, ActiveWheel == Wheel.Minute);
+		SetVisibility(_secondsChevronUp, ActiveWheel == Wheel.Second);
+		SetVisibility(_secondsChevronDown, ActiveWheel == Wheel.Second);
 	}
 
 	public void UpdateWheels(int minutes, int seconds)
 	{
 		// Update minute wheel
-		_minutesCenterLabel.Text = minutes.ToString("D2");
-		_minutesTopLabel.Text = ((minutes + 1) % 60).ToString("D2");
-		_minutesBottomLabel.Text = ((minutes - 1 + 60) % 60).ToString("D2");
+		SetText(_minutesCenterLabel, minutes.ToString("D2"));
+		SetText(_minutesTopLabel, ((minutes + 1) % 60).ToString("D2"));
+		SetText(_minutesBottomLabel, ((minutes - 1 + 60) % 60).ToString("D2"));
 
 		// Update second wheel
-		_secondsCenterLabel.Text = seconds.ToString("D2");
-		_secondsTopLabel.Text = ((seconds + 5) % 60).ToString("D2");
-		_secondsBottomLabel.Text = ((seconds - 5 + 60) % 60).ToString("D2");
+		SetText(_secondsCenterLabel, seconds.ToString("D2"));
+		SetText(_secondsTopLabel, ((seconds + 5) % 60).ToString("D2"));
+		SetText(_secondsBottomLabel, ((seconds - 5 + 60) % 60).ToString("D2"));
+	}
+
+	private static void SetText(Label label, string text)
+	{
+		if (label.Text != text)
+			label.Text = text;
+	}
+
+	private static void SetVisibility(CanvasItem item, bool visible)
+	{
+		if (item.Visible != visible)
+			item.Visible = visible;
 	}
 }

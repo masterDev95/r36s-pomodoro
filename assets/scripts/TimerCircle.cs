@@ -5,6 +5,7 @@ public partial class TimerCircle : Control
 {
 	// Progression : 1 = full circle, 0 = empty circle
 	private float _progress = 1.0f;
+	private int _displayedSeconds = -1;
 
 	private Label _timeLabel;
 
@@ -67,17 +68,24 @@ public partial class TimerCircle : Control
 
 	public void SetProgress(float progress)
 	{
-		_progress = Mathf.Clamp(progress, 0.0f, 1.0f);
+		float clampedProgress = Mathf.Clamp(progress, 0.0f, 1.0f);
+		if (_progress == clampedProgress)
+			return;
+
+		_progress = clampedProgress;
 		QueueRedraw();
 	}
 
 	public void SetTime(int totalSeconds)
 	{
 		totalSeconds = Mathf.Max(0, totalSeconds);
+		if (_displayedSeconds == totalSeconds)
+			return;
 
 		int minutes = totalSeconds / 60;
 		int seconds = totalSeconds % 60;
 
 		_timeLabel.Text = $"{minutes:00}   :   {seconds:00}";
+		_displayedSeconds = totalSeconds;
 	}
 }
