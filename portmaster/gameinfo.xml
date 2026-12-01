@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Pomodoro.sh</path>
+    <name>R36S Pomodoro</name>
+    <desc>A lightweight Pomodoro timer with adjustable hour, minute, and second durations.</desc>
+    <developer>masterDev95</developer>
+    <publisher>masterDev95</publisher>
+    <genre>Utility</genre>
+    <image>./r36spomodoro/screenshot.png</image>
+  </game>
+</gameList>

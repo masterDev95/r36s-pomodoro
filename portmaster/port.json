@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "name": "r36spomodoro.zip",
+  "items": [
+    "Pomodoro.sh",
+    "r36spomodoro"
+  ],
+  "items_opt": null,
+  "attr": {
+    "title": "R36S Pomodoro",
+    "desc": "A lightweight Pomodoro timer with adjustable hour, minute, and second durations.",
+    "inst": "Ready to run.",
+    "genres": [
+      "utility"
+    ],
+    "porter": [
+      "masterDev95"
+    ],
+    "image": {},
+    "rtr": true,
+    "runtime": [
+      "godot_4.7.1.mono.squashfs",
+      "weston_pkg_0.2.squashfs"
+    ],
+    "reqs": [],
+    "arch": []
+  }
+}

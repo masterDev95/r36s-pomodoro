@@ -57,22 +57,30 @@ cd r36s-pomodoro
 
 ## Exporting for R36S
 
-The `R36S` preset exports the ARM64 game to `build/pomodoro/`. To create the complete PortMaster layout, including the `pomodoro.sh` launcher, run:
+The `export-r36s.sh` script uses the `R36S` preset to export only the game pack and its C# assemblies, without shipping a Godot executable. It also assembles the PortMaster metadata and creates a ready-to-submit folder and ZIP. The launcher mounts the Godot Mono runtime supplied by PortMaster.
 
 ```bash
 ./export-r36s.sh
 ```
 
-The resulting layout is:
+The resulting package is:
 
 ```text
 build/
-├── pomodoro.sh
-└── pomodoro/
-    ├── pomodoro.arm64
-    ├── pomodoro.pck
-    └── data_Visual Timer_linuxbsd_arm64/
+├── r36spomodoro.zip
+└── r36spomodoro/
+    ├── Pomodoro.sh
+    ├── port.json
+    ├── README.md
+    ├── gameinfo.xml
+    ├── screenshot.png
+    └── r36spomodoro/
+        ├── r36spomodoro.pck
+        ├── data_Visual Timer_linuxbsd_arm64/
+        └── licenses/
 ```
+
+The `build/r36spomodoro/` directory follows the PortMaster-New source layout and can be copied to `ports/r36spomodoro/`; its screenshot is only at the root. The ZIP is assembled separately for installation and testing, with only `Pomodoro.sh` at its root.
 
 The Godot .NET executable must be available as `godot` on `PATH`. If it has another name or location, set `GODOT_BIN` when exporting, for example `GODOT_BIN=/path/to/godot ./export-r36s.sh`. The separate `Linux x86_64` preset remains available for desktop builds.
 
