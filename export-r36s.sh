@@ -31,21 +31,26 @@ fi
 rm -rf "$output_dir/$mono_data_dir"
 mkdir -p "$output_dir/$mono_data_dir"
 cp -a "$mono_publish_dir/." "$output_dir/$mono_data_dir/"
+find "$output_dir/$mono_data_dir" -type f -exec chmod 644 -- {} +
+if [[ -f "$output_dir/$mono_data_dir/createdump" ]]; then
+  chmod 755 "$output_dir/$mono_data_dir/createdump"
+fi
 rm -rf "$output_dir/licenses"
 mkdir -p "$output_dir/licenses"
 cp "$project_dir/assets/fonts/Handjet/OFL.txt" "$output_dir/licenses/Handjet-OFL.txt"
+cp "$project_dir/LICENSE" "$output_dir/licenses/LICENSE.r36spomodoro.txt"
 
 cp "$project_dir/portmaster/port.json" "$package_dir/port.json"
 cp "$project_dir/portmaster/README.md" "$package_dir/README.md"
 cp "$project_dir/portmaster/gameinfo.xml" "$package_dir/gameinfo.xml"
 cp "$project_dir/portmaster/screenshot.png" "$package_dir/screenshot.png"
-install -D -m 755 "$project_dir/portmaster/pomodoro.sh" "$package_dir/Pomodoro.sh"
+install -D -m 644 "$project_dir/portmaster/pomodoro.sh" "$package_dir/Pomodoro.sh"
 
 rm -f "$output_dir/r36spomodoro.arm64" "$output_dir/pomodoro.arm64" "$archive_path"
 release_dir="$(mktemp -d "$build_dir/.r36spomodoro-release.XXXXXX")"
 trap 'rm -rf "$release_dir"' EXIT
 mkdir -p "$release_dir/r36spomodoro"
-install -m 755 "$package_dir/Pomodoro.sh" "$release_dir/Pomodoro.sh"
+install -m 644 "$package_dir/Pomodoro.sh" "$release_dir/Pomodoro.sh"
 cp "$package_dir/port.json" "$package_dir/README.md" \
   "$package_dir/gameinfo.xml" "$release_dir/r36spomodoro/"
 cp -a "$output_dir/." "$release_dir/r36spomodoro/"

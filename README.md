@@ -98,4 +98,6 @@ Generated files under `build/` are excluded from the project resources so previo
 
 ## License
 
-This project is free to use and free of rights.
+The original game code and assets are licensed under the MIT License. See [LICENSE](LICENSE).
+The Handjet typeface is separately licensed under the SIL Open Font License; its license is
+included in the PortMaster package.
