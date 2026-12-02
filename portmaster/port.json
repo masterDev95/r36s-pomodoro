@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 4,
   "name": "r36spomodoro.zip",
   "items": [
     "Pomodoro.sh",
@@ -20,6 +20,7 @@
     "rtr": true,
     "runtime": [
       "godot_4.7.1.mono.squashfs",
+      "dotnet-8.0.12.squashfs",
       "weston_pkg_0.2.squashfs"
     ],
     "reqs": [],

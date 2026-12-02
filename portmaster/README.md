@@ -1,8 +1,6 @@
 ## Notes
 
-Thanks to masterDev95 for creating R36S Pomodoro.
-
-This port runs on the Godot Mono and Weston runtimes provided by PortMaster. No additional game files are required.
+This port runs on the Godot Mono, .NET 8, and Weston runtimes provided by PortMaster. No additional game files are required.
 
 ## Controls
 

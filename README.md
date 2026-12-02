@@ -57,7 +57,7 @@ cd r36s-pomodoro
 
 ## Exporting for R36S
 
-The `export-r36s.sh` script uses the `R36S` preset to export only the game pack and its C# assemblies, without shipping a Godot executable. It also assembles the PortMaster metadata and creates a ready-to-submit folder and ZIP. The launcher mounts the Godot Mono runtime supplied by PortMaster.
+The `export-r36s.sh` script uses the `R36S` preset to export only the game pack and its C# assemblies, without shipping a Godot executable. It also assembles the PortMaster metadata and creates a ready-to-submit folder and ZIP. The launcher mounts the Godot Mono and .NET 8 runtimes supplied by PortMaster.
 
 ```bash
 ./export-r36s.sh
@@ -74,13 +74,14 @@ build/
     ├── README.md
     ├── gameinfo.xml
     ├── screenshot.png
+    ├── cover.png
     └── r36spomodoro/
         ├── r36spomodoro.pck
         ├── data_Visual Timer_linuxbsd_arm64/
         └── licenses/
 ```
 
-The `build/r36spomodoro/` directory follows the PortMaster-New source layout and can be copied to `ports/r36spomodoro/`; its screenshot is only at the root. The ZIP is assembled separately for installation and testing, with only `Pomodoro.sh` at its root.
+The `build/r36spomodoro/` directory follows the PortMaster-New source layout and can be copied to `ports/r36spomodoro/`; its screenshot and cover are at the root. The ZIP is assembled separately for installation and testing, with only `Pomodoro.sh` at its root.
 
 The Godot .NET executable must be available as `godot` on `PATH`. If it has another name or location, set `GODOT_BIN` when exporting, for example `GODOT_BIN=/path/to/godot ./export-r36s.sh`. The separate `Linux x86_64` preset remains available for desktop builds.
 

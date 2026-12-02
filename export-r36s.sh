@@ -3,9 +3,15 @@ set -euo pipefail
 
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 godot_bin="${GODOT_BIN:-godot}"
+dotnet_bin="${DOTNET_BIN:-dotnet}"
 
 if ! command -v "$godot_bin" >/dev/null 2>&1; then
   printf 'Godot executable not found: %s\nSet GODOT_BIN to the Godot .NET executable.\n' "$godot_bin" >&2
+  exit 1
+fi
+
+if ! command -v "$dotnet_bin" >/dev/null 2>&1; then
+  printf 'dotnet executable not found: %s\nSet DOTNET_BIN to the .NET SDK executable.\n' "$dotnet_bin" >&2
   exit 1
 fi
 
@@ -19,12 +25,21 @@ mono_data_dir="data_Visual Timer_linuxbsd_arm64"
 rm -rf "$output_dir"
 rm -f "$package_dir/Pomodoro.sh" "$package_dir/pomodoro.sh" \
   "$package_dir/port.json" "$package_dir/README.md" \
-  "$package_dir/gameinfo.xml" "$package_dir/screenshot.png"
+  "$package_dir/gameinfo.xml" "$package_dir/screenshot.png" \
+  "$package_dir/cover.png"
 mkdir -p "$output_dir"
 "$godot_bin" --headless --path "$project_dir" --export-pack "R36S" "$output_dir/r36spomodoro.pck"
 
+rm -rf "$mono_publish_dir"
+"$dotnet_bin" publish "$project_dir/Visual Timer.csproj" \
+  --configuration ExportRelease \
+  --runtime linux-arm64 \
+  --self-contained false \
+  -p:GodotTargetPlatform=linuxbsd \
+  --output "$mono_publish_dir"
+
 if [[ ! -f "$mono_publish_dir/Visual Timer.dll" ]]; then
-  printf 'Godot did not generate the R36S C# assemblies in %s\n' "$mono_publish_dir" >&2
+  printf '.NET publish did not generate the R36S game assembly in %s\n' "$mono_publish_dir" >&2
   exit 1
 fi
 
@@ -44,6 +59,7 @@ cp "$project_dir/portmaster/port.json" "$package_dir/port.json"
 cp "$project_dir/portmaster/README.md" "$package_dir/README.md"
 cp "$project_dir/portmaster/gameinfo.xml" "$package_dir/gameinfo.xml"
 cp "$project_dir/portmaster/screenshot.png" "$package_dir/screenshot.png"
+cp "$project_dir/portmaster/cover.png" "$package_dir/cover.png"
 install -D -m 644 "$project_dir/portmaster/pomodoro.sh" "$package_dir/Pomodoro.sh"
 
 rm -f "$output_dir/r36spomodoro.arm64" "$output_dir/pomodoro.arm64" "$archive_path"
@@ -54,7 +70,7 @@ install -m 644 "$package_dir/Pomodoro.sh" "$release_dir/Pomodoro.sh"
 cp "$package_dir/port.json" "$package_dir/README.md" \
   "$package_dir/gameinfo.xml" "$release_dir/r36spomodoro/"
 cp -a "$output_dir/." "$release_dir/r36spomodoro/"
-cp "$package_dir/screenshot.png" "$release_dir/r36spomodoro/screenshot.png"
+cp "$package_dir/screenshot.png" "$package_dir/cover.png" "$release_dir/r36spomodoro/"
 (
   cd "$release_dir"
   zip -qr "$archive_path" Pomodoro.sh r36spomodoro
